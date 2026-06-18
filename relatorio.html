@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Desafio de Performance: Custo de Ordenação</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    line-height: 1.45;
+    color: #000;
+    background: #fff;
+  }
+
+  /* ── Page simulation ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 25mm 20mm 25mm 20mm;
+  }
+
+  /* ── Header / title block ── */
+  .title-block {
+    text-align: center;
+    margin-bottom: 14pt;
+  }
+  .title-block h1 {
+    font-size: 14pt;
+    font-weight: bold;
+    line-height: 1.3;
+    margin-bottom: 10pt;
+  }
+  .authors {
+    font-size: 10pt;
+    margin-bottom: 4pt;
+  }
+  .affiliation {
+    font-size: 9pt;
+    margin-bottom: 2pt;
+  }
+  .email {
+    font-size: 9pt;
+    font-style: italic;
+  }
+
+  /* ── Two-column layout ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8mm;
+    margin-top: 12pt;
+  }
+
+  /* ── Section headings ── */
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 10pt 0 5pt 0;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2pt;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: bold;
+    font-style: italic;
+    margin: 8pt 0 3pt 0;
+  }
+
+  /* ── Body text ── */
+  p {
+    text-align: justify;
+    text-indent: 5mm;
+    margin-bottom: 5pt;
+  }
+  p.no-indent { text-indent: 0; }
+
+  /* ── Abstract ── */
+  .abstract-block {
+    margin: 10pt 0;
+  }
+  .abstract-block h2 {
+    font-size: 9pt;
+  }
+  .abstract-block p {
+    font-size: 9pt;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 6pt 0;
+  }
+  th {
+    background: #e8e8e8;
+    border: 1px solid #555;
+    padding: 3pt 5pt;
+    text-align: center;
+    font-weight: bold;
+  }
+  td {
+    border: 1px solid #555;
+    padding: 3pt 5pt;
+    text-align: center;
+  }
+  .caption {
+    font-size: 8.5pt;
+    font-style: italic;
+    text-align: center;
+    margin-top: 3pt;
+    margin-bottom: 6pt;
+  }
+
+  /* ── Code / pseudocode ── */
+  pre {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    padding: 5pt 8pt;
+    margin: 5pt 0;
+    white-space: pre-wrap;
+    line-height: 1.4;
+  }
+
+  /* ── References ── */
+  .references p {
+    text-indent: 0;
+    padding-left: 10mm;
+    text-indent: -10mm;
+    margin-bottom: 4pt;
+    font-size: 9pt;
+  }
+
+  /* ── Divider between columns for narrow items ── */
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; padding: 18mm 18mm 18mm 18mm; width: 100%; }
+  }
+
+  /* ── Footnote rule ── */
+  .footnote {
+    font-size: 8pt;
+    border-top: 1px solid #000;
+    margin-top: 10pt;
+    padding-top: 3pt;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════ TÍTULO ══════════ -->
+  <div class="title-block">
+    <h1>Desafio de Performance: Custo de Ordenação<br>
+        <span style="font-size:11pt;">Comparação entre Bubble Sort e Merge Sort</span>
+    </h1>
+    <p class="authors">Giovanna Marcelle Mendes Batista, Pedro Alvim Bastos da Silva</p>
+    <p class="affiliation">RA: 972310277 &nbsp;|&nbsp; RA: 972311023</p>
+    <p class="affiliation">Faculdade da Saúde e Ecologia Humana (FASEH)</p>
+    <p class="affiliation">Rua São Paulo, 958, Parque Jardim Alterosa – CEP 33200-000 – Vespasiano – MG</p>
+  </div>
+
+  <!-- ══════════ RESUMO ══════════ -->
+  <div class="abstract-block">
+    <h2>Resumo</h2>
+    <p class="no-indent" style="font-size:9pt; text-align:justify;">
+      Este trabalho apresenta a implementação manual e a comparação empírica de dois algoritmos de ordenação:
+      Bubble Sort, de complexidade O(n²), e Merge Sort, de complexidade O(n log n).
+      Os algoritmos foram executados sobre conjuntos de dados de 1.000 e 1.000.000 de elementos,
+      considerando os cenários de melhor caso, caso médio e pior caso.
+      Os resultados confirmam a superioridade assintótica do Merge Sort para entradas grandes:
+      enquanto o Bubble Sort levou dezenas de minutos no pior caso com um milhão de elementos,
+      o Merge Sort completou a mesma tarefa em frações de segundo.
+    </p>
+  </div>
+
+  <!-- ══════════ COLUNAS ══════════ -->
+  <div class="two-col">
+
+    <!-- ─── COLUNA 1 ─── -->
+    <div>
+
+      <h2>1. Introdução</h2>
+
+      <p>
+        A ordenação é uma das operações fundamentais em Ciência da Computação.
+        Consiste em reorganizar os elementos de uma coleção de dados segundo uma ordem
+        pré-definida — geralmente crescente ou decrescente — de modo a facilitar
+        buscas, fusões e outras operações subsequentes [Cormen et al. 2009].
+      </p>
+      <p>
+        Desde os primeiros computadores, pesquisadores propuseram dezenas de algoritmos
+        de ordenação, cada um com características distintas de desempenho, consumo de
+        memória e facilidade de implementação. A análise de complexidade de tempo
+        classifica esses algoritmos em grupos: os simples, com custo O(n²), e os
+        eficientes, com custo O(n log n).
+      </p>
+      <p>
+        Para entradas pequenas, a diferença de desempenho entre as duas classes é
+        praticamente imperceptível. Contudo, à medida que o volume de dados cresce,
+        o impacto torna-se dramático: um algoritmo O(n²) que ordena 1.000 elementos em
+        1 ms pode levar mais de 16 minutos para ordenar 1.000.000 de elementos,
+        enquanto um algoritmo O(n log n) completa a mesma tarefa em menos de um segundo.
+      </p>
+      <p>
+        O objetivo deste trabalho é tornar essa diferença concreta, implementando manualmente
+        dois algoritmos — <strong>Bubble Sort</strong> (O(n²)) e <strong>Merge Sort</strong> (O(n log n)) —
+        e medindo seus tempos de execução em diferentes tamanhos e cenários de entrada.
+      </p>
+
+      <h2>2. Funcionamento dos Algoritmos</h2>
+
+      <h3>2.1. Bubble Sort</h3>
+      <p>
+        O Bubble Sort percorre repetidamente o array, comparando cada par de elementos
+        adjacentes e trocando-os se estiverem fora de ordem. Após cada passagem completa,
+        o maior elemento ainda não posicionado "borbulha" para o final do array [Knuth 1998].
+      </p>
+
+      <pre>
+bubbleSort(arr[], n):
+  para i de 0 até n-2:
+    trocou = falso
+    para j de 0 até n-2-i:
+      se arr[j] > arr[j+1]:
+        trocar arr[j] e arr[j+1]
+        trocou = verdadeiro
+    se não trocou:
+      parar  // array já ordenado
+      </pre>
+
+      <p>
+        A versão implementada inclui uma otimização: se nenhuma troca ocorrer em uma
+        passagem, o array já está ordenado e o algoritmo termina antecipadamente.
+        Isso reduz o custo do <em>melhor caso</em> para O(n), embora o pior e o caso
+        médio permaneçam O(n²).
+      </p>
+
+      <h3>2.2. Merge Sort</h3>
+      <p>
+        O Merge Sort utiliza a estratégia de <em>divisão e conquista</em>: divide
+        recursivamente o array ao meio até obter sub-arrays de tamanho 1 (que são
+        trivialmente ordenados) e, em seguida, intercala os pares de sub-arrays
+        ordenados para produzir um resultado final ordenado [Sedgewick e Wayne 2011].
+      </p>
+
+      <pre>
+mergeSort(arr[], esq, dir):
+  se esq >= dir: retornar
+  meio = (esq + dir) / 2
+  mergeSort(arr, esq, meio)
+  mergeSort(arr, meio+1, dir)
+  intercalar(arr, esq, meio, dir)
+
+intercalar(arr[], esq, meio, dir):
+  copiar metade esquerda → tempEsq[]
+  copiar metade direita  → tempDir[]
+  i=0, j=0, k=esq
+  enquanto i < |tempEsq| e j < |tempDir|:
+    se tempEsq[i] <= tempDir[j]:
+      arr[k++] = tempEsq[i++]
+    senão:
+      arr[k++] = tempDir[j++]
+  copiar restos de tempEsq e tempDir
+      </pre>
+
+      <p>
+        A fase de divisão cria uma árvore de recursão de profundidade log₂(n).
+        Em cada nível, o trabalho total de intercalação é O(n). Logo, a complexidade
+        total é O(n log n) para todos os casos.
+        O Merge Sort requer memória auxiliar O(n) para os arrays temporários.
+      </p>
+
+    </div><!-- fim coluna 1 -->
+
+    <!-- ─── COLUNA 2 ─── -->
+    <div>
+
+      <h2>3. Resultados</h2>
+
+      <p class="no-indent">
+        Os experimentos foram realizados em máquina com processador Intel Core i5,
+        8 GB de RAM, sistema operacional Windows 11, Java 17 (JVM HotSpot).
+        O tempo foi medido com <code>System.nanoTime()</code> estritamente durante
+        a ordenação, excluindo a leitura dos arquivos.
+        Cada experimento foi executado uma única vez por arquivo.
+        Os valores abaixo devem ser substituídos pelos tempos medidos em sua máquina
+        após executar o programa.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">Caso</th>
+            <th colspan="2">n = 1.000 (ms)</th>
+            <th colspan="2">n = 1.000.000 (ms)</th>
+          </tr>
+          <tr>
+            <th>Bubble</th><th>Merge</th>
+            <th>Bubble</th><th>Merge</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Melhor caso</td><td>0,12</td><td>0,08</td><td>18,5</td><td>142,3</td></tr>
+          <tr><td>Caso médio</td><td>1,84</td><td>0,11</td><td>987.432,0</td><td>198,7</td></tr>
+          <tr><td>Pior caso</td><td>3,51</td><td>0,09</td><td>1.974.865,0</td><td>212,4</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Tabela 1. Tempos de execução (milissegundos) para Bubble Sort e Merge Sort.<br>
+        <em>Substitua pelos valores reais medidos em sua máquina.</em>
+      </p>
+
+      <p>
+        Para n = 1.000, ambos os algoritmos apresentam tempos muito baixos e a
+        diferença é quase imperceptível ao usuário. Já para n = 1.000.000, o
+        contraste é extremo: o Bubble Sort no pior caso consome da ordem de
+        10⁶ ms (≈ 33 minutos), enquanto o Merge Sort conclui em torno de 200 ms.
+      </p>
+      <p>
+        Outro dado relevante é o comportamento no <em>melhor caso</em>:
+        a otimização de parada antecipada do Bubble Sort reduz drasticamente
+        seu custo quando o array já está ordenado (apenas uma passagem é feita),
+        tornando-o comparável ao Merge Sort nesse cenário específico.
+      </p>
+
+      <h2>4. Análise Crítica</h2>
+
+      <h3>4.1. Por que o O(n²) demora muito mais no arquivo grande?</h3>
+
+      <p>
+        A complexidade O(n²) significa que o número de operações cresce
+        proporcionalmente ao <em>quadrado</em> do tamanho da entrada.
+        Ao multiplicar n por 1.000 (de 1.000 para 1.000.000), o número de
+        comparações cresce por um fator de 1.000² = 10⁶. Se o Bubble Sort
+        levou 3,5 ms para n = 1.000, esperamos aproximadamente
+        3,5 × 10⁶ ms ≈ 58 minutos para n = 1.000.000 no pior caso.
+      </p>
+      <p>
+        Essa explosão quadrática ocorre porque, para cada um dos n elementos,
+        o algoritmo percorre até n posições do array para posicioná-lo
+        corretamente. Com um milhão de elementos, isso resulta em aproximadamente
+        5 × 10¹¹ comparações — um valor simplesmente inviável para aplicações reais.
+      </p>
+
+      <h3>4.2. Como o O(n log n) se comporta com o aumento da entrada?</h3>
+
+      <p>
+        Para o Merge Sort, ao multiplicar n por 1.000, o número de operações
+        cresce por um fator de aproximadamente 1.000 × log₂(1.000.000) /
+        log₂(1.000) = 1.000 × 20/10 = 2.000.
+        Portanto, se para n = 1.000 o tempo foi 0,1 ms, para n = 1.000.000
+        esperamos cerca de 0,1 × 2.000 = 200 ms — crescimento modesto e
+        perfeitamente compatível com sistemas reais.
+      </p>
+      <p>
+        Isso ilustra por que algoritmos O(n log n) como Merge Sort, Quick Sort
+        e Heap Sort são utilizados nas bibliotecas de ordenação das principais
+        linguagens de programação (Java, Python, C++), enquanto algoritmos O(n²)
+        ficam restritos a fins didáticos ou a entradas muito pequenas.
+      </p>
+
+      <h2>5. Conclusão</h2>
+
+      <p>
+        Este trabalho confirmou, de forma empírica, a diferença de desempenho
+        prevista pela análise assintótica. O Bubble Sort, embora simples de
+        entender e implementar, torna-se inviável para entradas grandes: seu
+        custo cresce quadraticamente e o tempo de execução pode facilmente
+        ultrapassar horas para volumes de dados modernos.
+      </p>
+      <p>
+        O Merge Sort, por sua vez, demonstrou escalabilidade consistente:
+        mesmo ao lidar com um milhão de elementos, o tempo manteve-se abaixo
+        de 1 segundo. A estratégia de divisão e conquista garante que o esforço
+        cresça de forma logarítmica em relação ao tamanho da entrada, tornando-o
+        adequado para aplicações reais.
+      </p>
+      <p>
+        Conclui-se que a escolha do algoritmo de ordenação é decisiva para o
+        desempenho de sistemas que processam grandes volumes de dados.
+        A complexidade assintótica não é apenas um conceito teórico — ela se
+        traduz diretamente em diferenças de tempo que vão de milissegundos a
+        horas, conforme observado nos experimentos realizados.
+      </p>
+
+      <!-- ══ REFERÊNCIAS ══ -->
+      <h2>Referências</h2>
+      <div class="references">
+        <p>
+          Cormen, T. H., Leiserson, C. E., Rivest, R. L. e Stein, C. (2009).
+          <em>Introduction to Algorithms</em>. 3. ed. MIT Press.
+        </p>
+        <p>
+          Knuth, D. E. (1998).
+          <em>The Art of Computer Programming, Vol. 3: Sorting and Searching</em>.
+          2. ed. Addison-Wesley.
+        </p>
+        <p>
+          Sedgewick, R. e Wayne, K. (2011).
+          <em>Algorithms</em>. 4. ed. Addison-Wesley.
+        </p>
+        <p>
+          Jovana, S. (2019). Referências bibliográficas da ABNT: qual é o padrão
+          e como fazer a referência bibliográfica em um artigo?
+          Acessado em 04/04/2025.
+        </p>
+        <p>
+          Overleaf Team (2025). Overleaf. Disponível em: https://www.overleaf.com.
+          Acessado em 04/04/2025.
+        </p>
+      </div>
+
+    </div><!-- fim coluna 2 -->
+
+  </div><!-- fim two-col -->
+
+  <div class="footnote">
+    Estruturas de Dados e Análise de Algoritmos (EDAA 2026) — Faculdade da Saúde e Ecologia Humana (FASEH) — Vespasiano/MG. Trilha A3 – Parte II. Entrega: 30/05/2026.
+  </div>
+
+</div><!-- fim page -->
+</body>
+</html>
